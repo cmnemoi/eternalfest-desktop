@@ -1,0 +1,13 @@
+# Weekly dependency updates, grouped into one pull request per ecosystem.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - /src/EternalfestDesktop.Cli
+      - /src/EternalfestDesktop.Ui
+      - /tests/EternalfestDesktop.Tests
+    schedule:
+      interval: weekly
+    groups:
+      nuget:
+        patterns: ["*"]
