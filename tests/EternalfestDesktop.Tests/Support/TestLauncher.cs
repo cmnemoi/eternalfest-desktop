@@ -1,43 +1,41 @@
 using EternalfestDesktop.Application;
 using EternalfestDesktop.Domain;
-using EternalfestDesktop.Infrastructure.EternalfestApi;
+using EternalfestDesktop.Infrastructure;
 using EternalfestDesktop.Infrastructure.FileSystem;
 using EternalfestDesktop.Infrastructure.LocalServer;
-using EternalfestDesktop.Infrastructure.Quests;
 using EternalfestDesktop.Ui;
 using EternalfestDesktop.Ui.ViewModels;
-using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EternalfestDesktop.Tests.Support;
 
 /// <summary>The launcher wired on its real adapters, against a fake eternalfest.net and a temporary cache folder.</summary>
 internal sealed class TestLauncher : IDisposable
 {
-    private readonly HttpClient _http;
+    private readonly ServiceProvider _services;
 
     public TestLauncher()
     {
         CacheFolder = Directory.CreateTempSubdirectory("eternalfest-desktop-tests-");
-        _http = Eternalfest.CreateClient();
-        Catalog = new EternalfestApiGameCatalog(_http, NullLogger<EternalfestApiGameCatalog>.Instance);
         Disk = new DiskThatFillsUp(new FileSystemGameStore(CacheFolder.FullName));
-        Store = Disk;
-        var blobs = new EternalfestApiBlobSource(_http);
-        DownloadGame = new DownloadGame(Catalog, blobs, Store);
-        FetchIcon = new FetchIcon(blobs, Store);
-        PlayGame = new PlayGame(DownloadGame, Quests, new XmlContreeItems(Store, NullLogger<XmlContreeItems>.Instance), new KestrelOfflineBackend(Store, BundledFlashFiles.NextToApp(), NullLoggerFactory.Instance), FlashPlayer, TimeProvider.System);
+        _services = new ServiceCollection()
+            .AddEternalfest(CacheFolder.FullName, SavedCatalogPath)
+            .AddFakes(Eternalfest, FlashPlayer)
+            .AddSingleton<GameStore>(Disk)
+            .Build();
     }
 
     public FakeEternalfestServer Eternalfest { get; } = new();
-    public QuestBook Quests { get; } = new EmbeddedQuestBook();
-    public DirectoryInfo CacheFolder { get; }
-    public GameCatalog Catalog { get; }
-    public GameStore Store { get; }
-    public DiskThatFillsUp Disk { get; }
-    public DownloadGame DownloadGame { get; }
-    public PlayGame PlayGame { get; }
-    public FetchIcon FetchIcon { get; }
     public FakeFlashPlayer FlashPlayer { get; } = new();
+    public DirectoryInfo CacheFolder { get; }
+    public DiskThatFillsUp Disk { get; }
+    public QuestBook Quests => _services.GetRequiredService<QuestBook>();
+    public GameCatalog Catalog => _services.GetRequiredService<GameCatalog>();
+    public GameStore Store => _services.GetRequiredService<GameStore>();
+    public DownloadGame DownloadGame => _services.GetRequiredService<DownloadGame>();
+    public PlayGame PlayGame => _services.GetRequiredService<PlayGame>();
+    public FetchIcon FetchIcon => _services.GetRequiredService<FetchIcon>();
+    public BrowseCatalog BrowseCatalog => _services.GetRequiredService<BrowseCatalog>();
     public List<DownloadProgress> ReportedProgress { get; } = [];
 
     public Task<Game> Download(PublishedContree contree) =>
@@ -45,8 +43,6 @@ internal sealed class TestLauncher : IDisposable
 
     public Task<RunResult?> Play(PublishedContree contree, RunChoices? choices = null) =>
         PlayGame.Execute(contree.Id, choices ?? new RunChoices(), progress: null, TestContext.Current.CancellationToken);
-
-    public BrowseCatalog BrowseCatalog => new(Catalog, new JsonCatalogSnapshots(SavedCatalogPath), Store);
 
     public string SavedCatalogPath => Path.Combine(CacheFolder.FullName, "catalog.json");
 
@@ -64,7 +60,7 @@ internal sealed class TestLauncher : IDisposable
         new(contree, Catalog, Store, DownloadGame, PlayGame, Quests, BundledFlashFiles.LoaderVersion, Preferences, back);
 
     public SettingsViewModel Settings(Func<Task> back) =>
-        new(Preferences, new ClearCache(Store, PlayGame), CacheFolder.FullName, Path.Combine(CacheFolder.FullName, "logs"), back);
+        new(Preferences, _services.GetRequiredService<ClearCache>(), CacheFolder.FullName, Path.Combine(CacheFolder.FullName, "logs"), back);
 
     /// <summary>A launcher started again, on the same cache and preferences.</summary>
     public void Restart() => _preferences = null;
@@ -74,7 +70,7 @@ internal sealed class TestLauncher : IDisposable
 
     public void Dispose()
     {
-        _http.Dispose();
+        _services.Dispose();
         Eternalfest.Dispose();
         CacheFolder.Delete(recursive: true);
     }
