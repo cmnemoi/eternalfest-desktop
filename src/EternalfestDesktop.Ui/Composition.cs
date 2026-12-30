@@ -1,11 +1,11 @@
 using System.Globalization;
 using System.Reflection;
 using EternalfestDesktop.Application;
-using EternalfestDesktop.Infrastructure.EternalfestApi;
+using EternalfestDesktop.Infrastructure;
 using EternalfestDesktop.Infrastructure.FileSystem;
 using EternalfestDesktop.Infrastructure.LocalServer;
-using EternalfestDesktop.Infrastructure.Quests;
 using EternalfestDesktop.Ui.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Extensions.Logging;
@@ -19,14 +19,16 @@ internal sealed class Composition : IDisposable
     private readonly PreferencesFile _preferences;
     private readonly Serilog.Core.Logger _log;
     private readonly SerilogLoggerFactory _loggers;
-    private readonly HttpClient _http;
+    private readonly HttpMessageHandler _eternalfest;
     private readonly Func<AvailableScreenArea?> _launcherScreen;
+    private ServiceProvider? _services;
 
     /// <param name="eternalfest">How requests reach eternalfest.net.</param>
     /// <param name="launcherScreen">The screen the launcher is on, which game windows fill.</param>
     public Composition(AppFolders folders, HttpMessageHandler eternalfest, Func<AvailableScreenArea?> launcherScreen)
     {
         _folders = folders;
+        _eternalfest = eternalfest;
         _launcherScreen = launcherScreen;
         _preferences = new PreferencesFile(folders.Preferences);
         _log = new LoggerConfiguration()
@@ -34,7 +36,6 @@ internal sealed class Composition : IDisposable
             .WriteTo.File(Path.Combine(folders.Logs, "eternalfest-desktop-.log"), formatProvider: CultureInfo.InvariantCulture, rollingInterval: RollingInterval.Day, retainedFileCountLimit: 7)
             .CreateLogger();
         _loggers = new SerilogLoggerFactory(_log);
-        _http = new HttpClient(eternalfest) { BaseAddress = new Uri("https://eternalfest.net/"), Timeout = TimeSpan.FromSeconds(30) };
         _log.Information(
             "Eternalfest Desktop {Version} started on {Os} ({Runtime}), data in {Data}",
             typeof(Composition).Assembly.GetName().Version?.ToString(3),
@@ -64,32 +65,29 @@ internal sealed class Composition : IDisposable
     public MainWindowViewModel MainWindow()
     {
         var cacheFolder = _preferences.Current.CacheFolder ?? _folders.Cache;
-        var catalog = new EternalfestApiGameCatalog(_http, _loggers.CreateLogger<EternalfestApiGameCatalog>());
-        var blobs = new EternalfestApiBlobSource(_http);
-        var store = new FileSystemGameStore(cacheFolder);
-        var downloadGame = new DownloadGame(catalog, blobs, store);
-        var quests = new EmbeddedQuestBook();
-        var playGame = new PlayGame(
-            downloadGame,
-            quests,
-            new XmlContreeItems(store, _loggers.CreateLogger<XmlContreeItems>()),
-            new KestrelOfflineBackend(store, BundledFlashFiles.NextToApp(), _loggers),
-            new FallbackFlashPlayer(
-                new FlashProjectorPlayer(FlashProjectorPlayer.NextToApp(), _launcherScreen, _loggers.CreateLogger<FlashProjectorPlayer>()),
-                new RuffleFlashPlayer(RuffleFlashPlayer.NextToApp(), _launcherScreen, _loggers.CreateLogger<RuffleFlashPlayer>()),
-                _loggers.CreateLogger<FallbackFlashPlayer>()),
-            TimeProvider.System);
+        _services?.Dispose();
+        var services = _services = new ServiceCollection()
+            .AddSingleton<ILoggerFactory>(_loggers)
+            .AddSingleton(_eternalfest)
+            .AddEternalfest(cacheFolder, _folders.Catalog)
+            .AddThisComputer(_launcherScreen)
+            .Build();
+        var catalog = services.GetRequiredService<GameCatalog>();
+        var store = services.GetRequiredService<GameStore>();
+        var downloadGame = services.GetRequiredService<DownloadGame>();
+        var playGame = services.GetRequiredService<PlayGame>();
+        var quests = services.GetRequiredService<QuestBook>();
         return new MainWindowViewModel(
-            new BrowseCatalog(catalog, new JsonCatalogSnapshots(_folders.Catalog), store),
-            new BitmapContreeIcons(new FetchIcon(blobs, store)),
+            services.GetRequiredService<BrowseCatalog>(),
+            new BitmapContreeIcons(services.GetRequiredService<FetchIcon>()),
             _preferences,
             (contree, back) => new ContreePageViewModel(contree, catalog, store, downloadGame, playGame, quests, BundledFlashFiles.LoaderVersion, _preferences, back),
-            back => new SettingsViewModel(_preferences, new ClearCache(store, playGame), cacheFolder, _folders.Logs, back));
+            back => new SettingsViewModel(_preferences, services.GetRequiredService<ClearCache>(), cacheFolder, _folders.Logs, back));
     }
 
     public void Dispose()
     {
-        _http.Dispose();
+        _services?.Dispose();
         _loggers.Dispose();
         _log.Dispose();
     }

@@ -1,26 +1,20 @@
 using EternalfestDesktop.Application;
 using EternalfestDesktop.Domain;
-using EternalfestDesktop.Infrastructure.EternalfestApi;
+using EternalfestDesktop.Infrastructure;
 using EternalfestDesktop.Infrastructure.FileSystem;
 using EternalfestDesktop.Infrastructure.LocalServer;
-using EternalfestDesktop.Infrastructure.Quests;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-using var loggerFactory = LoggerFactory.Create(logging => logging.AddSimpleConsole(console => console.SingleLine = true));
-using var http = new HttpClient { BaseAddress = new Uri("https://eternalfest.net/") };
-var catalog = new EternalfestApiGameCatalog(http, loggerFactory.CreateLogger<EternalfestApiGameCatalog>());
-var store = new FileSystemGameStore(AppFolders.ForThisUser.Cache);
-var downloadGame = new DownloadGame(catalog, new EternalfestApiBlobSource(http), store);
-var playGame = new PlayGame(
-    downloadGame,
-    new EmbeddedQuestBook(),
-    new XmlContreeItems(store, loggerFactory.CreateLogger<XmlContreeItems>()),
-    new KestrelOfflineBackend(store, BundledFlashFiles.NextToApp(), loggerFactory),
-    new FallbackFlashPlayer(
-        new FlashProjectorPlayer(FlashProjectorPlayer.NextToApp(), () => null, loggerFactory.CreateLogger<FlashProjectorPlayer>()),
-        new RuffleFlashPlayer(RuffleFlashPlayer.NextToApp(), () => null, loggerFactory.CreateLogger<RuffleFlashPlayer>()),
-        loggerFactory.CreateLogger<FallbackFlashPlayer>()),
-    TimeProvider.System);
+using var services = new ServiceCollection()
+    .AddLogging(logging => logging.AddSimpleConsole(console => console.SingleLine = true))
+    .AddEternalfest(AppFolders.ForThisUser.Cache, AppFolders.ForThisUser.Catalog)
+    .AddThisComputer(launcherScreen: () => null)
+    .Build();
+var catalog = services.GetRequiredService<GameCatalog>();
+var store = services.GetRequiredService<GameStore>();
+var downloadGame = services.GetRequiredService<DownloadGame>();
+var playGame = services.GetRequiredService<PlayGame>();
 
 switch (args)
 {
