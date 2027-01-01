@@ -47,6 +47,28 @@ public sealed class PlayGameTest : IDisposable
         Assert.True(played.Fullscreen);
     }
 
+    /// @spec play::creates-local-run
+    [Fact]
+    public async Task Turns_off_only_the_detail_shake_sound_or_music_the_player_doesnt_want()
+    {
+        var contree = Published("Accumulation");
+
+        await _launcher.Play(contree, new RunChoices(Detail: false));
+        await _launcher.Play(contree, new RunChoices(Shake: false));
+        await _launcher.Play(contree, new RunChoices(Sound: false));
+        await _launcher.Play(contree, new RunChoices(Music: false));
+
+        var everythingOn = new RunSettings("fr-FR", Volume: 100, Detail: true, Shake: true, Sound: true, Music: true);
+        Assert.Equal(
+            [
+                everythingOn with { Detail = false },
+                everythingOn with { Shake = false },
+                everythingOn with { Sound = false },
+                everythingOn with { Music = false },
+            ],
+            _launcher.FlashPlayer.Played.Select(played => played.Run.Settings));
+    }
+
     /// @spec profile::complete-by-default
     /// @spec profile::complete-inventory
     /// @spec backend::starts-run-player-inventory

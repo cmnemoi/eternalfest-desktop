@@ -71,6 +71,18 @@ public sealed partial class ContreePageViewModel(
     public partial bool Fullscreen { get; set; }
 
     [ObservableProperty]
+    public partial bool Detail { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool Shake { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool Sound { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool Music { get; set; } = true;
+
+    [ObservableProperty]
     public partial string? LoaderWarning { get; set; }
 
     [ObservableProperty]
@@ -185,6 +197,10 @@ public sealed partial class ContreePageViewModel(
         SelectedLocale = Locales.FirstOrDefault(locale => locale.Code == choices.Locale) ?? SelectedLocale;
         Volume = choices.Volume;
         Fullscreen = choices.Fullscreen;
+        Detail = choices.Detail;
+        Shake = choices.Shake;
+        Sound = choices.Sound;
+        Music = choices.Music;
     }
 
     /// @spec ui::download-progress
@@ -200,7 +216,11 @@ public sealed partial class ContreePageViewModel(
             SelectedLocale?.Code,
             Volume,
             Fullscreen,
-            Profile);
+            Profile,
+            Detail,
+            Shake,
+            Sound,
+            Music);
         // @spec ui::play-again
         preferences.Current.Choices[Contree.Id.Value] = choices;
         preferences.Current.LastPlayed = Contree.Id.Value;

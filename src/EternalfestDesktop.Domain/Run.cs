@@ -11,6 +11,9 @@ public sealed record Run(
     RunSettings Settings);
 
 /// <summary>The in-game settings Eternalfest gives the loader.</summary>
+/// <param name="Detail">High graphics details.</param>
+/// <param name="Shake">Screen shaking.</param>
+/// <param name="Sound">Sound effects, without the music.</param>
 public sealed record RunSettings(
     string Locale,
     int Volume,

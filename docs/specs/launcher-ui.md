@@ -38,7 +38,7 @@ A contrée's icon is downloaded once, checked like any other blob, and kept in t
 
 `{#ui::contree-page}`
 
-The contrée page shows the contrée details, the player profile picker, the mode picker, the options of the selected mode (visible ones only), volume, game locale (among the locales the build offers), fullscreen, and a Play button. Choices are remembered per contrée.
+The contrée page shows the contrée details, the player profile picker, the mode picker, the options of the selected mode (visible ones only), game locale (among the locales the build offers), high graphics details, screen shaking, sound effects and music (each on or off, all on by default), volume, fullscreen, and a Play button. Choices are remembered per contrée.
 
 ### Player profile picker
 
@@ -85,6 +85,8 @@ Settings allow:
 - Given the search "élite", when it matches "Elite" in a name, then that contrée is listed.
 - Given a search with no match, then an explicit "no contrée matches" message is shown.
 - Given a contrée played with mode "Multi" and an option checked, when its page is opened again, then the same choices are preselected.
+- Given a contrée never played, when its page opens, then high graphics details, screen shaking, sound effects and music are all on.
+- Given a contrée played without music, when its page is opened again, then music is off, and the other three are still on.
 - Given a contrée never played, when its page opens, then "Complete profile" is selected.
 - Given *Les Cavernes de Hammerfest*, when "Complete profile" is selected, then *Intuition* and the *Deluxe Edition* mode are offered. When "New player" is selected, they aren't.
 - Given the *Deluxe Edition* mode selected with *Miroir* and *Intuition* checked, when switching to "New player", then the first mode is selected. Given *Aventure* with *Miroir* and *Intuition* checked, when switching to "New player", then *Aventure* stays selected with *Miroir* checked.

@@ -194,6 +194,39 @@ public sealed class ContreePageViewModelTest : IDisposable
 
     /// @spec ui::contree-page
     [Fact]
+    public async Task Turns_on_detail_shake_sound_and_music_for_a_contree_never_played()
+    {
+        var page = await OpenPage(PublishedContree.Named("Accumulation"));
+
+        Assert.True(page.Detail);
+        Assert.True(page.Shake);
+        Assert.True(page.Sound);
+        Assert.True(page.Music);
+    }
+
+    /// @spec ui::contree-page
+    [Theory]
+    [InlineData(false, true, true, true)]
+    [InlineData(true, false, true, true)]
+    [InlineData(true, true, false, true)]
+    [InlineData(true, true, true, false)]
+    public async Task Plays_and_remembers_the_chosen_detail_shake_sound_and_music(bool detail, bool shake, bool sound, bool music)
+    {
+        var contree = PublishedContree.Named("Accumulation");
+        var page = await OpenPage(contree);
+        (page.Detail, page.Shake, page.Sound, page.Music) = (detail, shake, sound, music);
+        await page.PlayCommand.ExecuteAsync(null);
+        var settings = Assert.Single(_launcher.FlashPlayer.Played).Run.Settings;
+        _launcher.Restart();
+
+        var reopened = await OpenPage(contree);
+
+        Assert.Equal((detail, shake, sound, music), (settings.Detail, settings.Shake, settings.Sound, settings.Music));
+        Assert.Equal((detail, shake, sound, music), (reopened.Detail, reopened.Shake, reopened.Sound, reopened.Music));
+    }
+
+    /// @spec ui::contree-page
+    [Fact]
     public async Task Ignores_remembered_choices_the_contree_no_longer_offers()
     {
         var contree = PublishedContree.Named("Accumulation");

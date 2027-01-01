@@ -72,6 +72,26 @@ public sealed class ContreePageViewTest : IDisposable
 
     /// @spec ui::contree-page
     [Fact]
+    public Task Plays_without_the_detail_shake_sound_and_music_unchecked_with_the_mouse() => HeadlessApp.Run(async () =>
+    {
+        string[] settings = [Strings.Detail, Strings.Shake, Strings.Sound, Strings.Music];
+        var window = await OpenPage(PublishedContree.Named("Accumulation"));
+        Assert.All(settings, setting => Assert.True(window.IsChecked(setting)));
+
+        foreach (var (turnedOff, setting) in settings.Index())
+        {
+            window.Click(setting);
+            Assert.Equal(settings[..(turnedOff + 1)], settings.Where(shown => !window.IsChecked(shown)));
+        }
+        window.Click(Strings.Play);
+
+        await window.WaitUntil(() => _launcher.FlashPlayer.Played.Count == 1, "the game to be played");
+        var played = _launcher.FlashPlayer.Played[0].Run.Settings;
+        Assert.Equal((false, false, false, false), (played.Detail, played.Shake, played.Sound, played.Music));
+    });
+
+    /// @spec ui::contree-page
+    [Fact]
     public Task Choosing_another_mode_shows_its_options_and_plays_it() => HeadlessApp.Run(async () =>
     {
         var window = await OpenPage(PublishedContree.Named("Accumulation"));

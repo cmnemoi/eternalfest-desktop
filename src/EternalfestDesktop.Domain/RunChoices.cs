@@ -7,6 +7,10 @@ public sealed record RunChoices(
     string? Locale = null,
     int Volume = 100,
     bool Fullscreen = false,
-    PlayerProfile Profile = PlayerProfile.Complete);
+    PlayerProfile Profile = PlayerProfile.Complete,
+    bool Detail = true,
+    bool Shake = true,
+    bool Sound = true,
+    bool Music = true);
 
 public sealed class InvalidRunChoiceException(string message) : Exception(message);

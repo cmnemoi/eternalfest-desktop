@@ -26,7 +26,7 @@ The chosen mode must be visible in the build unlocked for the chosen player prof
 
 `{#play::creates-local-run}`
 
-A run is created locally with a fresh id, the contrée, its channel and build version, the mode, the options, and settings (locale and volume). It has the same shape as a run from eternalfest.net, and is never sent there.
+A run is created locally with a fresh id, the contrée, its channel and build version, the mode, the options, and settings (locale, volume, and whether high graphics details, screen shaking, sound effects and music are on). It has the same shape as a run from eternalfest.net, and is never sent there.
 
 ### Plays in Adobe's Flash projector, or Ruffle without it
 
@@ -53,7 +53,7 @@ Ruffle is launched on `{origin}/assets/loader.swf` with:
 - the referer set to `{origin}/runs/{run id}`;
 - a dummy external interface;
 - opening websites denied;
-- the FlashVars `object_id`, `run` (the run as JSON), `game` (the contrée id) and `options` (mode, options, settings with the volume, and locale).
+- the FlashVars `object_id`, `run` (the run as JSON), `game` (the contrée id) and `options` (mode, options, settings with the volume, details, shaking, sound effects and music, and locale).
 
 When fullscreen is chosen, Ruffle starts fullscreen.
 
@@ -100,6 +100,7 @@ When the build requires a loader version newer than the bundled one, the player 
 - Given the Linux projector, when a contrée is played, then it runs with its bundled libraries and `libprojector-window.so`; fullscreen is asked for when chosen.
 - Given the Windows projector and a screen leaving 1040 pixels of height at 100 % (or 1560 at 150 %), when a contrée is played, then the game is 782 × 968 of the projector's pixels, read from the loader's stage (420 × 520).
 - Given downloaded `hammerfest-deluxe` with default choices, when it is played in Ruffle, then Ruffle receives the loader URL on the backend's origin and the four FlashVars, and the `run` FlashVar holds the chosen mode, options, locale and volume.
+- Given music turned off, when a contrée is played, then the `run` and `options` FlashVars say music is off, and details, shaking and sound effects are on. Likewise for each of the other three.
 - Given a mode that doesn't exist in the build, when it is played, then it is refused before anything starts.
 - Given *Les Cavernes de Hammerfest*, when it is played with *Intuition* and the complete profile, then the game starts. With the new player profile, it is refused.
 - Given a running game, when another contrée is played, then it is refused.
@@ -115,6 +116,6 @@ When the build requires a loader version newer than the bundled one, the player 
 ## Out of scope
 
 - Keyboard remapping and gamepads.
-- Graphics quality settings beyond the player's defaults.
+- Graphics quality settings beyond turning high details on or off.
 - Choosing Ruffle when the projector is shipped.
 - TAS and libTAS integration.
