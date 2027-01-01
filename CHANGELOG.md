@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/cmnemoi/eternalfest-desktop/compare/v0.6.0...v0.7.0) (2027-01-01)
+
+
+### Features
+
+* choose graphics details, screen shaking, sound effects and music before playing ([#15](https://github.com/cmnemoi/eternalfest-desktop/issues/15)) ([afaced7](https://github.com/cmnemoi/eternalfest-desktop/commit/afaced7b1eab7ced0697922ec16ffc167e72cb75))
+
 ## [0.6.0](https://github.com/cmnemoi/eternalfest-desktop/compare/v0.5.0...v0.6.0) (2026-09-27)
 
 
