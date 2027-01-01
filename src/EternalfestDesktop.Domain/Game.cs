@@ -34,7 +34,13 @@ public sealed record Game(
             ChannelKey,
             mode.Key,
             options,
-            new RunSettings(choices.Locale ?? Build.MainLocale, Math.Clamp(choices.Volume, 0, 100)));
+            new RunSettings(
+                choices.Locale ?? Build.MainLocale,
+                Math.Clamp(choices.Volume, 0, 100),
+                choices.Detail,
+                choices.Shake,
+                choices.Sound,
+                choices.Music));
     }
 }
 

@@ -47,6 +47,29 @@ public sealed class RuffleFlashPlayerTest
     }
 
     /// @spec play::launches-ruffle
+    [Theory]
+    [InlineData(false, true, true, true)]
+    [InlineData(true, false, true, true)]
+    [InlineData(true, true, false, true)]
+    [InlineData(true, true, true, false)]
+    public void Tells_the_loader_the_chosen_detail_shake_sound_and_music(bool detail, bool shake, bool sound, bool music)
+    {
+        var game = Game();
+        var run = game.NewRun(new RunChoices(Detail: detail, Shake: shake, Sound: sound, Music: music), DateTimeOffset.UnixEpoch);
+
+        var flashVars = FlashVars(RuffleFlashPlayer.Arguments(new FlashGame(Origin, game, run, Fullscreen: false), screen: null));
+
+        Assert.All([flashVars["run"], flashVars["options"]], flashVar =>
+        {
+            var settings = JsonNode.Parse(flashVar)!["settings"]!;
+            Assert.Equal(detail, settings["detail"]!.GetValue<bool>());
+            Assert.Equal(shake, settings["shake"]!.GetValue<bool>());
+            Assert.Equal(sound, settings["sound"]!.GetValue<bool>());
+            Assert.Equal(music, settings["music"]!.GetValue<bool>());
+        });
+    }
+
+    /// @spec play::launches-ruffle
     [Fact]
     public void Starts_fullscreen_when_chosen()
     {

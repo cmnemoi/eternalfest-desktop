@@ -18,6 +18,7 @@ To check a release instead, build it with `mise run package <rid>` and use `arti
 - [ ] Starting a game from the menu works; the log shows `POST /api/v1/runs/{id}/start` and no `Offline backend doesn't know` warning.
 - [ ] Levels play: moving, jumping, bombs and items respond to the keyboard.
 - [ ] Music and sound effects play.
+- [ ] `{#ui::contree-page}` From the app (`mise run app`), turning music off silences only the music, turning sound effects off silences only the effects, turning screen shaking off stops the screen from shaking (a bomb exploding), and turning high graphics details off simplifies the graphics.
 - [ ] An option locked online (for example `play <id> solo ninja`) is active in game.
 - [ ] `{#profile::unlocks-like-eternalfest}` *Les Cavernes de Hammerfest* with the complete profile (the default) starts with 6 lives and 2 bombs, and `play <id> solo insight` shows *Intuition* in game. With `--new-player`, it starts with 1 life and 1 bomb.
 - [ ] `{#play::closes-on-game-end}` `{#play::never-opens-websites}` `{#ui::game-summary}` Losing all lives closes the game window with no "open website" dialog and no browser; the launcher comes to the front with the game summary (the CLI prints it).

@@ -84,6 +84,16 @@
         </StackPanel>
 
         <StackPanel Spacing="6">
+          <TextBlock FontWeight="SemiBold" Text="{x:Static res:Strings.GraphicsAndSound}" />
+          <WrapPanel MaxWidth="440" HorizontalAlignment="Left">
+            <CheckBox Margin="0,0,16,0" MinWidth="200" IsChecked="{Binding Detail}" Content="{x:Static res:Strings.Detail}" />
+            <CheckBox Margin="0,0,16,0" MinWidth="200" IsChecked="{Binding Shake}" Content="{x:Static res:Strings.Shake}" />
+            <CheckBox Margin="0,0,16,0" MinWidth="200" IsChecked="{Binding Sound}" Content="{x:Static res:Strings.Sound}" />
+            <CheckBox Margin="0,0,16,0" MinWidth="200" IsChecked="{Binding Music}" Content="{x:Static res:Strings.Music}" />
+          </WrapPanel>
+        </StackPanel>
+
+        <StackPanel Spacing="6">
           <TextBlock FontWeight="SemiBold" Text="{x:Static res:Strings.Volume}" />
           <DockPanel MaxWidth="360" HorizontalAlignment="Left">
             <TextBlock DockPanel.Dock="Right" Width="40" Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Volume}" />

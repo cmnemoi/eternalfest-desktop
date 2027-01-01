@@ -34,6 +34,19 @@ public sealed class PreferencesFileTest : IDisposable
         Assert.Equal(40, choices.Volume);
     }
 
+    /// @spec ui::contree-page
+    [Fact]
+    public void Turns_on_the_detail_shake_sound_and_music_an_older_launcher_didnt_remember()
+    {
+        File.WriteAllText(PreferencesPath, $$"""
+            { "Choices": { "{{Contree}}": { "Mode": "multicoop", "Volume": 40 } } }
+            """);
+
+        var choices = new PreferencesFile(PreferencesPath).Load().Choices[Contree];
+
+        Assert.Equal((true, true, true, true), (choices.Detail, choices.Shake, choices.Sound, choices.Music));
+    }
+
     /// @spec ui::profile-picker
     [Fact]
     public void Remembers_the_profile_by_its_name()

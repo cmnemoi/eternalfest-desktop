@@ -21,6 +21,11 @@
   <data name="Mode" xml:space="preserve"><value>Mode</value></data>
   <data name="Options" xml:space="preserve"><value>Options</value></data>
   <data name="NoOption" xml:space="preserve"><value>Ce mode n'a pas d'option.</value></data>
+  <data name="GraphicsAndSound" xml:space="preserve"><value>Graphismes et son</value></data>
+  <data name="Detail" xml:space="preserve"><value>Détails graphiques élevés</value></data>
+  <data name="Shake" xml:space="preserve"><value>Tremblements</value></data>
+  <data name="Sound" xml:space="preserve"><value>Effets sonores</value></data>
+  <data name="Music" xml:space="preserve"><value>Musique</value></data>
   <data name="Volume" xml:space="preserve"><value>Volume</value></data>
   <data name="GameLanguage" xml:space="preserve"><value>Langue du jeu</value></data>
   <data name="Fullscreen" xml:space="preserve"><value>Plein écran</value></data>
